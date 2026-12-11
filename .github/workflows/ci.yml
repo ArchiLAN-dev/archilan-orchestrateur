@@ -1,0 +1,43 @@
+name: CI
+
+# Analyse statique et tests du service. Trois déclencheurs :
+#
+# - pull_request : le job `Tests` est le check requis par la protection de `master` ;
+# - push sur master : donne l'état de la branche (badge du README) ;
+# - workflow_call : docker-publish.yml l'appelle avant de construire l'image, pour qu'aucune
+#   image ne soit publiée depuis un commit dont les tests échouent (y compris sur un tag).
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Version lue dans go.mod ; setup-go met en cache les modules et le cache de build.
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: go vet
+        run: go vet ./...
+
+      # Version épinglée : une nouvelle version de staticcheck peut ajouter des règles et casser
+      # la CI sans changement de code. La monter volontairement.
+      - name: staticcheck
+        run: go run honnef.co/go/tools/cmd/staticcheck@2026.2.2 ./...
+
+      - name: go test (race)
+        run: go test -race ./...

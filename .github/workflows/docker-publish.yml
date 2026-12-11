@@ -29,8 +29,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Les tests de ci.yml, rejoués ici : une image n'est construite et publiée que si go vet,
+  # staticcheck et go test passent sur le commit exact qui la produit, branche comme tag.
+  tests:
+    uses: ./.github/workflows/ci.yml
+
   publish:
     name: Orchestrateur
+    needs: tests
     runs-on: ubuntu-latest
 
     steps:
