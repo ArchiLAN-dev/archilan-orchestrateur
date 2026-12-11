@@ -348,12 +348,6 @@ type inspectResponse struct {
 	} `json:"State"`
 }
 
-type listResponse struct {
-	ID    string `json:"Id"`
-	State string `json:"State"`
-	// ExitCode is not in the list response - use Inspect for that.
-}
-
 // Inspect returns the live status of a single container. Returns nil if not found.
 func (c *Client) Inspect(ctx context.Context, containerID string) (*ContainerStatus, error) {
 	resp, err := c.do(ctx, http.MethodGet, fmt.Sprintf("/containers/%s/json", containerID), nil)

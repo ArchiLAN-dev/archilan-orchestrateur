@@ -69,8 +69,6 @@ Paint:
     different_world: 0
 `
 
-func ptr(n int) *int { return &n }
-
 func TestParse_includesUniversalOptions(t *testing.T) {
 	opts := templateparser.Parse([]byte(paintTemplate))
 	find := func(key string) bool {
